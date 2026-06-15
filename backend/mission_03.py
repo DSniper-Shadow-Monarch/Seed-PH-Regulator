@@ -23,7 +23,10 @@ import time
 # These are the building blocks — Mission 03 uses all three.
 
 def will_germinate(ph):
-    return 5.5 <= ph <= 7.5          # ← replace with your Mission 02 answer
+    if 5.5 <= ph <= 7.5:
+        return True
+    else:        
+        return False
 
 def daily_growth_rate(ph):
     if 6.0 <= ph <= 7.0:
@@ -36,7 +39,12 @@ def daily_growth_rate(ph):
         return 0.0
 
 def health_status(ph):
-    pass                             # ← paste your Mission 02 answer here
+    if 6.0 <= ph <= 7.0:
+        return "Healthy 🟢"
+    elif 5.5 <= ph < 6.0 or 7.0 < ph <= 8.0:
+        return "Struggling 🟡"
+    else:
+        return "Failed 🔴"
 
 
 # ───────────────────────────────────────────────────────
@@ -82,10 +90,45 @@ def simulate_growth(ph, days=7):
     rate = daily_growth_rate(ph)
     results = []
 
-    # YOUR LOOP HERE ↓
-    # for day in range(1, days + 1):
-    #     ...
+    import time
 
+def simulate_growth(ph, days=7):
+    print(f"\n🌱 Starting experiment at pH {ph}")
+    print("=" * 45)
+
+    # 1. Check germination
+    if not will_germinate(ph):
+        print("❌ Seed did not germinate at this pH level.")
+        print(f"   pH {ph} is outside the safe range (5.5 - 7.5)")
+        return []
+
+    print("✅ Seed germinated! Simulating growth...\n")
+    print(f"{'Day':<5} | {'Height (cm)':<12} | Health")
+    print("-" * 35)
+
+    # 2. Initialize variables
+    height = 0.0
+    rate = daily_growth_rate(ph)
+    results = []
+
+    # 3. Loop through days 1 to 7
+    for day in range(1, days + 1):
+        # 4. Add growth rate to height
+        height += rate
+        
+        # Determine status (placeholder logic based on pH)
+        status = "Healthy" if 6.0 <= ph <= 7.0 else "Struggling"
+        
+        # 5. Print daily progress
+        print(f"{day:<5} | {height:<12.1f} | {status}")
+        
+        # 6. Append data to list
+        results.append({"day": day, "height": round(height, 1), "status": status})
+        
+        # 7. Time delay for drama
+        time.sleep(0.5)
+
+    # 8. Return the list of results
     return results
 
 
@@ -108,7 +151,7 @@ print("🔬 EXPERIMENT A — Plain water (pH 6.5)")
 results_a = simulate_growth(6.5)
 
 print("\n🔬 EXPERIMENT B — Detergent water (change this pH!)")
-results_b = simulate_growth(3.0)      # ← replace 3.0 with your actual detergent pH
+results_b = simulate_growth(11.0)      # ← replace 3.0 with your actual detergent pH
 
 
 # ───────────────────────────────────────────────────────
@@ -127,7 +170,15 @@ results_b = simulate_growth(3.0)      # ← replace 3.0 with your actual deterge
 
 print("\n📊 FINAL COMPARISON")
 print("=" * 45)
-# YOUR SUMMARY CODE HERE ↓
+# YOUR SUMMARY CODE HERE
+# Get the final height from the last entry of each results list
+final_height_a = results_a[-1]['height']
+final_height_b = results_b[-1]['height']
+
+print(f"At pH 6.5, the plant reached {final_height_a} cm.")
+print(f"At pH 7.5, the plant reached {final_height_b} cm.")
+print("=" * 45)
+
 # Hint: the last item in results_a has the day 7 height
 # if len(results_a) > 0:
 #     print(f"Experiment A final height: {results_a[-1]['height']} cm")
