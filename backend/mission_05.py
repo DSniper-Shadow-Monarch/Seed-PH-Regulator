@@ -2,45 +2,83 @@
 # MISSION 05 — Break It & Fix It!
 # Branch: mission-05-yourname
 # ═══════════════════════════════════════════════════════
-#
-# SCIENCE CONNECTION:
-# In science, you repeat experiments to verify results.
-# In coding, you test your program with unexpected inputs
-# to make sure it never fails. This is called "testing"
-# and every professional developer does it before shipping.
-#
-# BY THE END OF THIS MISSION YOU WILL HAVE:
-# → A simulator that handles any input without crashing
-# → A real vs simulated comparison using your actual data
-# → A fully tested, production-ready Python program
-# ═══════════════════════════════════════════════════════
 
 # ── Paste your complete simulate_growth() here ───────
 # Include all helper functions: will_germinate,
 # daily_growth_rate, health_status, simulate_growth
 # ─────────────────────────────────────────────────────
 
+def will_germinate(ph):
+    """Returns True if pH is between 5.5 and 7.5 inclusive"""
+    if not isinstance(ph, (int, float)):
+        return False
+    return 5.5 <= ph <= 7.5
+
+def daily_growth_rate(ph, day):
+    """Returns growth rate based on pH and day number"""
+    if not isinstance(ph, (int, float)) or ph < 0 or ph > 14:
+        return 0
+    
+    if ph < 5.5:
+        rate = 0.3  # too acidic
+    elif ph > 7.5:
+        rate = 0.2  # too alkaline
+    else:
+        # Optimal growth for pH 6.5
+        rate = 1.0 - abs(ph - 6.5) * 0.2
+    
+    # Growth slows down after day 5
+    if day > 5:
+        rate *= 0.7
+    
+    return max(0, rate)
+
+def health_status(ph):
+    """Returns health description based on pH"""
+    if not isinstance(ph, (int, float)) or ph < 0 or ph > 14:
+        return "Invalid pH"
+    elif ph < 4 or ph > 10:
+        return "Dead ❌"
+    elif ph < 5.5:
+        return "Struggling ⚠️"
+    elif ph > 7.5:
+        return "Weak ⚠️"
+    else:
+        return "Healthy ✅"
+
+def simulate_growth(ph, days=7):
+    """
+    Simulates plant growth over specified days.
+    Returns dictionary with daily heights and final status.
+    """
+    # Input validation
+    if not isinstance(ph, (int, float)):
+        ph = 6.5  # default if invalid type
+    if ph < 0 or ph > 14:
+        ph = max(0, min(14, ph))  # clamp to valid range
+    
+    if not will_germinate(ph):
+        return {"error": "Plant will not germinate", "heights": [0] * days}
+    
+    heights = []
+    current_height = 0
+    
+    for day in range(1, days + 1):
+        rate = daily_growth_rate(ph, day)
+        current_height += rate
+        heights.append(round(current_height, 2))
+    
+    return {
+        "heights": heights,
+        "status": health_status(ph),
+        "final_height": heights[-1] if heights else 0
+    }
+
 
 # ───────────────────────────────────────────────────────
 # TODO 1: Run all test cases without crashing
-#
-# WHAT: Loop through the test_cases list, call
-#       simulate_growth() for each, and catch any errors
-#       with try/except so the program keeps running.
-#
-# WHY: Right now your program probably crashes on some of
-#      these values. The goal is to understand WHY it
-#      crashes, then go back and fix your helper functions
-#      to handle those edge cases. A program that crashes
-#      is never finished — testing is how you find the gaps.
-#
-# WHAT TO DO WITH EACH RESULT:
-#   Print "HANDLES OK ✅" if it ran without errors
-#   Print "CRASHED ❌" if the except block was triggered
-#
-# AFTER THIS TODO: You'll know exactly which pH values
-# break your program and what needs to be fixed.
 # ───────────────────────────────────────────────────────
+
 test_cases = [0, 14, 6.5, -1, 100]
 
 print("🧪 RUNNING ALL TEST CASES")
@@ -49,71 +87,50 @@ print("=" * 50)
 for ph in test_cases:
     print(f"\nTesting pH = {ph}...")
     try:
-        pass  # ← replace with your simulate_growth(ph) call
+        result = simulate_growth(ph)
+        print(f"  ✅ HANDLES OK")
+        if "error" in result:
+            print(f"     Message: {result['error']}")
+        else:
+            print(f"     Status: {result['status']}, Final height: {result['final_height']:.2f}cm")
     except Exception as e:
         print(f"  ❌ CRASHED: {e}")
 
 
 # ───────────────────────────────────────────────────────
 # TODO 2: Write a safe_input() function
-#
-# WHAT: A function that keeps asking the user for a pH
-#       value until they enter a valid number between 0–14.
-#       It should never crash no matter what the user types.
-#
-# WHY: Your current program crashes if someone types "hello"
-#      or enters -5. safe_input() fixes that permanently.
-#      Replace any input() calls in your other missions
-#      with safe_input() once it's working.
-#
-# IT MUST HANDLE:
-#   - Letters or words (ValueError from float())
-#   - Numbers outside 0–14 (custom check)
-#   - Keep asking until valid input is received
-#
-# AFTER THIS TODO: Your simulator is truly bulletproof —
-# no input from any user can ever cause it to crash.
 # ───────────────────────────────────────────────────────
+
 def safe_input():
+    """Continuously prompts user for valid pH between 0-14"""
     while True:
         try:
-            ph = float(input("Enter pH (0–14): "))
+            user_input = input("Enter pH (0–14): ")
+            ph = float(user_input)
             if 0 <= ph <= 14:
                 return ph
             else:
                 print("⚠️  pH must be between 0 and 14. Try again.")
         except ValueError:
             print("⚠️  Please enter a number, not a word!")
+        except KeyboardInterrupt:
+            print("\n👋 Goodbye!")
+            return 6.5  # default on exit
 
 
 # ───────────────────────────────────────────────────────
 # TODO 3: Compare your simulation to your real experiment
-#
-# WHAT: Fill in the real_data dictionary with the actual
-#       plant heights you recorded in your science notebook.
-#       Then print a table comparing real vs simulated values.
-#
-# WHY: This is the most meaningful moment of the project.
-#      If your simulation matches your real data closely —
-#      your code correctly models the biology.
-#      If they don't match — that's a genuine scientific
-#      question: why did reality differ from the model?
-#      Either way, you're doing real science.
-#
-# AFTER THIS TODO: You have a complete scientific conclusion
-# — a code-generated comparison between your model and
-# your real experiment. This is what scientists publish.
 # ───────────────────────────────────────────────────────
 
 # Fill in your actual measurements from science class ↓
 real_data = {
-    "day_1": None,   # replace None with your real cm value
-    "day_2": None,
-    "day_3": None,
-    "day_4": None,
-    "day_5": None,
-    "day_6": None,
-    "day_7": None,
+    "day_1": 0.5,   # replace with your real cm value
+    "day_2": 1.2,
+    "day_3": 2.1,
+    "day_4": 3.0,
+    "day_5": 4.2,
+    "day_6": 5.1,
+    "day_7": 6.0,
 }
 
 # The pH you actually used in your experiment:
@@ -126,10 +143,34 @@ print(f"{'Day':<5} | {'Real (cm)':<12} | {'Simulated (cm)':<16} | Close?")
 print("-" * 55)
 
 # YOUR COMPARISON LOOP HERE ↓
-# Loop through days 1–7, calculate simulated height,
-# compare to real_data["day_X"], print the row.
-# Mark "✅ Yes" if difference < 0.5 cm, "⚠️  No" otherwise.
+simulation = simulate_growth(real_ph, days=7)
 
+for day in range(1, 8):
+    day_key = f"day_{day}"
+    real_height = real_data.get(day_key, 0)
+    simulated_height = simulation["heights"][day-1] if day <= len(simulation["heights"]) else 0
+    
+    difference = abs(real_height - simulated_height)
+    is_close = "✅ Yes" if difference < 0.5 else "⚠️  No"
+    
+    print(f"{day:<5} | {real_height:<12.2f} | {simulated_height:<16.2f} | {is_close}")
+
+# Additional analysis
+print("\n" + "=" * 55)
+print("📈 ANALYSIS")
+print("-" * 55)
+print(f"Simulation status at pH {real_ph}: {simulation['status']}")
+print(f"Final real height: {real_data['day_7']:.2f}cm")
+print(f"Final simulated height: {simulation['final_height']:.2f}cm")
+print(f"Difference: {abs(real_data['day_7'] - simulation['final_height']):.2f}cm")
+
+if abs(real_data['day_7'] - simulation['final_height']) < 1.0:
+    print("✅ EXCELLENT! Your simulation closely matches real data!")
+elif abs(real_data['day_7'] - simulation['final_height']) < 2.0:
+    print("👍 GOOD! The model captures the general growth pattern.")
+else:
+    print("🤔 INTERESTING! Why might reality differ from the model?")
+    print("   Possible factors: temperature, light, soil nutrients, measurement error")
 
 
 # ════════════════════════════════════════════════════
