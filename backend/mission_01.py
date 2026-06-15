@@ -35,8 +35,12 @@
 # foundation of your entire simulator is in place.
 # ───────────────────────────────────────────────────────
 def classify_ph(ph):
-    # YOUR CODE HERE ↓
-    pass
+    if ph < 6.0:
+        return "acidic"
+    elif 6.0 <= ph <= 7.5:
+        return "neutral"
+    else:
+        return "alkaline"  
 
 
 # ───────────────────────────────────────────────────────
@@ -63,8 +67,13 @@ def classify_ph(ph):
 # it actually gives useful scientific advice.
 # ───────────────────────────────────────────────────────
 def predict_growth(ph):
-    # YOUR CODE HERE ↓
-    pass
+    if 6.0 <= ph <= 7.5:
+        return "The seed will germinate well! 🌱 pH is in the optimal range."
+    elif (4.0 <= ph < 6.0):
+        return "The seed may struggle. 🟡 Water is too acidic."
+    else:
+        return "The seed will likely fail. 🔴 This pH is too extreme."
+
 
 
 # ───────────────────────────────────────────────────────
@@ -92,7 +101,12 @@ print("🌱 Seed Germination pH Simulator")
 print("=" * 35)
 
 # Replace this fixed value with your input() code:
-ph = 6.5
+while True:
+    try:
+        ph = float(input("Enter pH: "))
+        break
+    except ValueError:
+        print("Please enter a valid number.")
 
 # Call your functions and print the results
 water_type = classify_ph(ph)
