@@ -38,7 +38,7 @@
 def will_germinate(ph):
     if 5.5 <= ph <= 7.5:
         return True
-    else:
+    else:        
         return False
 
 
@@ -63,15 +63,15 @@ def will_germinate(ph):
 # the plant grows at any pH — day by day.
 # ───────────────────────────────────────────────────────
 def daily_growth_rate(ph):
+    # YOUR CODE HERE ↓
     if 6.0 <= ph <= 7.0:
         return 1.2
-    elif 5.5 <= ph < 6.0:
+    elif 5.5 <= ph <= 6.0:
         return 0.7
     elif 7.0 < ph <= 8.0:
         return 0.5
     else:
         return 0.0
-    pass
 
 
 # ───────────────────────────────────────────────────────
@@ -93,6 +93,7 @@ def daily_growth_rate(ph):
 # experiment log.
 # ───────────────────────────────────────────────────────
 def health_status(ph):
+    # YOUR CODE HERE ↓
     if 6.0 <= ph <= 7.0:
         return "Healthy 🟢"
     elif 5.5 <= ph < 6.0 or 7.0 < ph <= 8.0:
